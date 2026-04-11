@@ -1,5 +1,6 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
+import pkg from 'jsonwebtoken';
+const { sign: jwtSign, verify: jwtVerify } = pkg;
 
 import dotenv from 'dotenv';
 dotenv.config();
@@ -16,7 +17,7 @@ app.post('/login', (req, res) => {
 
   if (username === 'chenpan' && password === 'ilovecsc309') {
     const payload = { id: 1, username: username, "roles": ["instructor", "phd-student"] };
-    const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '1h' });
+    const token = jwtSign(payload, SECRET_KEY, { expiresIn: '1h' });
     res.json({ accessToken: token });
   } else {
     res.status(401).send('Username or password incorrect');
@@ -31,7 +32,7 @@ function authenticateToken(req, res, next) {
     return res.sendStatus(401);
   }
 
-  jwt.verify(token, SECRET_KEY, (err, userData) => {
+  jwtVerify(token, SECRET_KEY, (err, userData) => {
     if (err) {
       return res.sendStatus(403);
     }

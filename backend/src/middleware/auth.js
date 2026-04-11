@@ -1,16 +1,6 @@
-import express from 'express';
-import jwt from 'jsonwebtoken';
+import pkg from 'jsonwebtoken';
+const { verify: jwtVerify } = pkg;
 import { SystemService } from '../services/system.js';
-
-
-const app = express();
-const port = 3000;
-
-import dotenv from 'dotenv';
-dotenv.config();
-const SECRET_KEY = process.env.SECRET_KEY;
-
-app.use(express.json());
 
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
@@ -21,11 +11,10 @@ function authenticateToken(req, res, next) {
     return next();
   }
 
-  jwt.verify(token, SystemService.get("secret_key"), (err, userData) => {
+  jwtVerify(token, SystemService.get("secret_key"), (err, userData) => {
     if (err) {
       return res.status(401).json({ error: 'Invalid token' });
     }
-    // console.log(userData)
     req.auth = userData;
     next();
   });

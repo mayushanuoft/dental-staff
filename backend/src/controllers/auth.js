@@ -1,4 +1,3 @@
-import { TokenExpiredError } from "jsonwebtoken";
 import { AuthService } from "../services/auth.js";
 import { notValidString, isValidPassword } from "../validators/validators.js";
 

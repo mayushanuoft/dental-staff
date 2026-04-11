@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { Server } from 'socket.io';
-import jwt from 'jsonwebtoken';
+import pkg from 'jsonwebtoken';
+const { verify: jwtVerify } = pkg;
 import { SystemService } from './services/system.js';
 
 const prisma = new PrismaClient();
@@ -17,7 +18,7 @@ function attach_sockets(server) {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error("Authentication required"));
 
-    jwt.verify(token, SystemService.get('secret_key'), (err, userData) => {
+    jwtVerify(token, SystemService.get('secret_key'), (err, userData) => {
       if (err) return next(new Error('Invalid token'));
       socket.userId = userData.id;
       socket.userRole = userData.role.toLowerCase();

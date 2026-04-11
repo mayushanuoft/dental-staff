@@ -1,6 +1,7 @@
 import prisma from '../prisma.js';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import pkg from 'jsonwebtoken';
+const { sign: jwtSign } = pkg;
 import { v4 as uuidv4 } from 'uuid';
 import { SystemService } from './system.js';
 
@@ -20,7 +21,7 @@ class AuthService {
 
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-        const token = jwt.sign(
+        const token = jwtSign(
             {id: account.id, role: account.role},
             SystemService.get("secret_key"),
             {expiresIn: '7d'}
