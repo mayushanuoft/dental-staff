@@ -1,0 +1,243 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  REGULAR
+  BUSINESS 
+  ADMIN
+}
+
+enum QualificationStatus {
+  CREATED
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REVISED
+}
+
+enum JobStatus {
+  OPEN
+  IN_PROGRESS
+  FILLED
+  COMPLETED
+  CANCELLED
+}
+enum NegotiationStatus {
+  ACTIVE
+  SUCCESS
+  FAILED
+  EXPIRED
+  
+}
+enum NegotiationDecision {
+  ACCEPT
+  DECLINE
+}
+
+// ------------------------------------------------------------------------------------------------
+//     ** ACCOUNTS ** 
+// ------------------------------------------------------------------------------------------------
+
+model Account {
+  id                Int         @id @default(autoincrement())
+  email             String      @unique
+  password          String    
+  role              String
+
+  activated         Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+
+  resetToken        ResetToken[]
+
+  regularUser       RegularUser?
+  business          Business?
+  admin             Admin?
+}
+
+model RegularUser {
+  id                Int         @id
+  account           Account     @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  firstName        String 
+  lastName         String    
+  phoneNumber      String      @default("")
+  postalAddress    String      @default("")
+  birthday          String      @default("1970-01-01")
+  avatar            String?     // file
+  resume            String?     // file
+  biography         String?     @default("")
+
+  suspended         Boolean     @default(false)
+  available         Boolean     @default(false)
+  lastActive        DateTime?
+
+  qualifications    Qualification[]
+  interests         Interest[]
+  filledJobs        Job[]       @relation("JobWorker")
+  negotiations      Negotiation[]
+}
+
+
+model Business {
+  id                Int         @id
+  account           Account     @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  businessName      String      
+  ownerName         String      
+  phoneNumber       String      
+  postalAddress     String      
+  lon               Float
+  lat               Float
+
+  avatar            String?     // file
+  biography         String?     @default("")
+
+  verified          Boolean     @default(false)
+
+  jobs              Job[]
+  interests         Interest[]
+  negotiations      Negotiation[]
+}
+
+model Admin {
+  id                Int         @id
+  account           Account     @relation(fields: [id], references: [id], onDelete: Cascade)
+}
+
+// ------------------------------------------------------------------------------------------------
+//     ** AUTHENTICATION ** 
+// ------------------------------------------------------------------------------------------------
+
+model ResetToken {
+  id                Int         @id @default(autoincrement())
+  token             String      @unique
+  accountId         Int
+  account           Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  
+  createdAt         DateTime    @default(now())
+  expiresAt         DateTime    // 1 week after it was created
+  usedAt            DateTime?   // null -> unused, non-null -> consumed
+}
+
+// ------------------------------------------------------------------------------------------------
+//     ** JOB SPECIFICATIONS ** 
+// ------------------------------------------------------------------------------------------------
+
+model PositionType {
+  id                Int         @id @default(autoincrement())
+  name              String      @unique
+  description       String      @default("")
+  hidden            Boolean     @default(true)
+
+  qualifications    Qualification[]
+  jobs              Job[]
+}
+
+model Qualification {
+  id                Int                 @id @default(autoincrement())
+  
+  userId            Int
+  user              RegularUser         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positionTypeId    Int
+  positionType      PositionType        @relation(fields: [positionTypeId], references: [id])        
+
+  status            String              @default("created")
+  note              String              @default("")
+  document          String?             // file
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([userId, positionTypeId])
+}
+
+model Job {
+  id                Int               @id @default(autoincrement())
+
+  businessId        Int
+  business          Business          @relation(fields: [businessId], references: [id])
+
+  positionTypeId    Int       
+  positionType      PositionType      @relation(fields: [positionTypeId], references: [id])
+
+  workerId          Int?
+  worker            RegularUser?      @relation("JobWorker", fields: [workerId], references: [id])
+
+  status            String            @default("open")
+  salary_min        Float
+  salary_max        Float
+  start_time        DateTime
+  end_time          DateTime
+  note              String            @default("")
+
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  interests         Interest[]        
+  negotiations      Negotiation[]     
+
+}
+
+model Interest {
+  id                      Int               @id @default(autoincrement())
+
+  jobId                   Int
+  job                     Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidateId             Int
+  candidate               RegularUser       @relation(fields: [candidateId], references: [id])
+  businessId              Int
+  business                Business          @relation(fields: [businessId], references: [id])
+
+  candidateInterested     Boolean?
+  businessInterested      Boolean?
+
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+
+  negotiations            Negotiation[]
+
+  @@unique([jobId, candidateId])
+}
+
+model Negotiation {
+  id                Int                       @id @default(autoincrement())
+
+  interestId        Int
+  interest          Interest                  @relation(fields: [interestId], references: [id])
+  jobId             Int
+  job               Job                       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidateId       Int
+  candidate         RegularUser               @relation(fields: [candidateId], references: [id])
+  businessId        Int
+  business          Business                  @relation(fields: [businessId], references: [id])
+
+  status            String                    @default("active")  
+  candidateDecision String?       
+  businessDecision  String?
+
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+  expiresAt         DateTime
+
+  messages          NegotiationMessage[]
+}
+
+model NegotiationMessage {
+  id                Int                       @id @default(autoincrement())
+
+  negotiationId     Int
+  negotiation       Negotiation               @relation(fields: [negotiationId], references: [id], onDelete: Cascade)
+  senderId          Int
+  senderRole        String
+  text              String
+
+  createdAt         DateTime                  @default(now())
+
+  @@index([negotiationId, createdAt])
+}
