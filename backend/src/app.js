@@ -125,17 +125,12 @@ function startNegotiationExpiryWorker() {
 function create_app() {
     const app = express()
 
-    const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173/";
-
-
     startNegotiationExpiryWorker();
 
     app.use(cors({
-        origin: FRONTEND_URL,
-        methods: ['GET', 'POST', 'PUT', 'DELETE'],
-        allowedHeaders: ['Content-Type', 'Authorization']
+        origin: "https://dental-staff-production-fac8.up.railway.app",
+        credentials: true,
     }));
-    // app.use(cors());
 
     app.use(express.json());
     app.use('/uploads', express.static('uploads'));
