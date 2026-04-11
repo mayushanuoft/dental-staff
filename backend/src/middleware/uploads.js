@@ -1,8 +1,6 @@
-'use strict';
-
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
 
 function createUploader(destination, allowedTypes){
     // storage
@@ -58,7 +56,7 @@ const uploadQualificationDoc = createUploader(
     docTypes
 );
 
-module.exports = {
+export {
     uploadUserAvatar,
     uploadUserResume,
     uploadBusinessAvatar,

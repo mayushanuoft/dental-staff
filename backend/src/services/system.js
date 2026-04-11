@@ -13,7 +13,7 @@ class SystemService {
         if (!(key in this.system_configuration)) return {error: 'invalid configuration key'};
         return this.system_configuration[key];
     }
-    
+
     static set(key, value) {
         if (!(key in this.system_configuration)) return {error: 'invalid configuration key'};
         if (typeof value !== 'number' || value < 0) return {error: 'invalid value'};
@@ -26,11 +26,11 @@ class SystemService {
 
     static getNegotiationWindow() { return SystemService.get('negotiation_window'); }
     static setNegotiationWindow() { return SystemService.set('negotiation_window', seconds); }
-    
-    
+
+
     static getAvailabilityTimeout() { return SystemService.get('availability_timeout'); }
     // static setAvailabilityWindow() { return SystemService.set('availability_timeout', seconds); }
 
 }
 
-module.exports = {SystemService}
+export { SystemService };

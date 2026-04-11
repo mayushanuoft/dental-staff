@@ -1,13 +1,13 @@
-// 'use strict'
-const express = require('express');
-const jwt = require('jsonwebtoken');
-const {SystemService} = require('../services/system');
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import { SystemService } from '../services/system.js';
 
 
 const app = express();
 const port = 3000;
 
-require('dotenv').config();
+import dotenv from 'dotenv';
+dotenv.config();
 const SECRET_KEY = process.env.SECRET_KEY;
 
 app.use(express.json());
@@ -39,11 +39,11 @@ function requireRole(...roles) {
                 return res.status(401).json({ error: 'Authentication required'});
             }
             if (!roles.includes(req.auth.role.toLowerCase())) {
-                return res.status(403).json({ error: 'Insufficient payload'}); 
+                return res.status(403).json({ error: 'Insufficient payload'});
             }
             next();
         }
     ]
 }
 
-module.exports = { authenticateToken, requireRole };
+export { authenticateToken, requireRole };

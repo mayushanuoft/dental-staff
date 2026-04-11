@@ -1,9 +1,9 @@
-const {PositionService} = require("../services/positions");
-const { notValidString, ValidBoolean, isValidPassword, updateHelper} = require("../validators/validators")
+import { PositionService } from "../services/positions.js";
+import { notValidString, ValidBoolean, isValidPassword, updateHelper } from "../validators/validators.js";
 
 async function listPositionController (req, res) {
     const {keyword, name, num_qualified} = req.query;
-    
+
     let page = parseInt(req.query.page) || 1;
     let take = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * take;
@@ -21,7 +21,7 @@ async function listPositionController (req, res) {
     };
     const validOrders = ["asc", "desc"];
     const nameDirection = validOrders.includes(name) ? name : "asc";
-    
+
     let orderBy;
     const options = [];
 
@@ -47,7 +47,7 @@ async function listPositionController (req, res) {
                 num_qualified: position.num_qualified
         })}));
         return res.status(200).json({count, results});
-} 
+}
 
 
 
@@ -88,7 +88,7 @@ async function updatePositionController(req, res) {
         !updateHelper(data, "description", position.description, "string") ||
         !updateHelper(data, "hidden", position.hidden, "boolean")) {
         return res.status(400).json({error:"Invalid payload"});
-    } 
+    }
     if (Object.keys(data).length === 0) {
         return res.status(400).json({error: "Invalid payload"})
     }
@@ -118,4 +118,4 @@ async function deletePositionController(req, res) {
 }
 
 
-module.exports = {listPositionController, createPositionController, updatePositionController, deletePositionController}
+export { listPositionController, createPositionController, updatePositionController, deletePositionController };

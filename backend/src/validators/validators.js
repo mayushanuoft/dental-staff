@@ -52,4 +52,4 @@ function isValidDate(dateString){
     return date instanceof Date && !isNaN(date);
 }
 
-module.exports = { notValidString, ValidBoolean, isValidPassword, isValidEmail, isValidDate, updateHelper}
+export { notValidString, ValidBoolean, isValidPassword, isValidEmail, isValidDate, updateHelper };

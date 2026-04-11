@@ -1,11 +1,12 @@
-const express = require('express');
-const jwt = require('jsonwebtoken');
+import express from 'express';
+import jwt from 'jsonwebtoken';
 
+import dotenv from 'dotenv';
+dotenv.config();
 
 const app = express();
 const port = 3000;
 
-require('dotenv').config();
 const SECRET_KEY = process.env.SECRET_KEY;
 
 app.use(express.json());

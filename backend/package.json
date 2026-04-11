@@ -2,6 +2,7 @@
   "name": "temping-platform",
   "version": "0.0.1",
   "description": "Temporary Staffing Platform",
+  "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js 3000",

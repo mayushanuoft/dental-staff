@@ -1,5 +1,4 @@
-'use strict'
-const prisma = require('../prisma');
+import prisma from '../prisma.js';
 
 class JobService {
     static haversine(lat1, lon1, lat2, lon2) {
@@ -36,7 +35,7 @@ class JobService {
             return {...job, distance: Math.round(distance), eta: Math.round(eta)};
         });
         if (isGeoSort) {
-            enriched.sort((a, b) => 
+            enriched.sort((a, b) =>
                 direction === "asc"
                 ? a[sort_field] - b[sort_field]
                 : b[sort_field] - a[sort_field]
@@ -73,7 +72,7 @@ class JobService {
 
         if (job === null) {
             return null;
-        } else if (job.status !== "filled" || 
+        } else if (job.status !== "filled" ||
             now < job.start_time ||
             now >= job.end_time) {
                 return undefined;
@@ -214,7 +213,7 @@ class JobService {
             return {error: 404};
         } else if (job.status !== "open" || inNegotiation !== null) {
             return {error: 409};
-        } 
+        }
         const qualification = await prisma.qualification.findFirst({where: {userId, positionTypeId: job.positionTypeId, status: "approved"}});
         if (qualification === null) {
             return {error: 403};
@@ -256,4 +255,4 @@ class JobService {
 
 
 
-module.exports = {JobService}
+export { JobService };

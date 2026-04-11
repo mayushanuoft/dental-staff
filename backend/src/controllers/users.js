@@ -1,9 +1,8 @@
-const {UserService} = require("../services/users");
-const { notValidString, ValidBoolean, isValidPassword, isValidEmail, isValidDate} = require("../validators/validators")
-const { uploadUserAvatar, uploadUserResume } = require("../middleware/uploads")
-
-const bcrypt = require('bcrypt')
-const { v4: uuidv4 } = require('uuid')
+import { UserService } from "../services/users.js";
+import { notValidString, ValidBoolean, isValidPassword, isValidEmail, isValidDate } from "../validators/validators.js";
+import { uploadUserAvatar, uploadUserResume } from "../middleware/uploads.js";
+import bcrypt from 'bcrypt';
+import { v4 as uuidv4 } from 'uuid';
 
 async function createUserController(req, res) {
     const user = req.body;
@@ -12,9 +11,9 @@ async function createUserController(req, res) {
         notValidString(user.email) ||
         notValidString(user.password)) {
             return res.status(400).json({error:"Invalid payload"});
-    } 
+    }
 
-    if (!isValidEmail(user.email)) return res.status(400).json({error:"Invalid email"}); 
+    if (!isValidEmail(user.email)) return res.status(400).json({error:"Invalid email"});
 
     if (user.phone_number !== undefined &&
         typeof user.phone_number !== "string") {
@@ -166,7 +165,7 @@ async function suspendUserController(req, res) {
 async function updateController(req, res) {
     const id = req.auth.id;
     const { first_name, last_name, phone_number, postal_address, birthday, avatar, biography } = req.body;
-    
+
     const data = {};
     if (!notValidString(first_name)) data.firstName = first_name;
     if (!notValidString(last_name)) data.lastName = last_name;
@@ -176,9 +175,9 @@ async function updateController(req, res) {
     if (avatar !== undefined) data.avatar = avatar;
     if (!notValidString(biography)) data.biography = biography;
 
-    
+
     const account = await UserService.update(id, data)
-    
+
     const response  = {}
     response.id = account.id;
 
@@ -201,7 +200,7 @@ async function setAvailabilityController(req, res) {
     if (result.error === 'suspended') return res.status(400).json({ error: 'Account is suspended' });
     if (result.error === 'no_qualifications') return res.status(400).json({ error: 'No approved qualifications' });
 
-    return res.status(200).json({ available: result.available });    
+    return res.status(200).json({ available: result.available });
 }
 
 async function getUserController(req, res){
@@ -362,7 +361,7 @@ async function uploadUserResumeController(req, res) {
     return res.status(200).json( { resume: resumePath });
 }
 
-module.exports = {
+export {
     createUserController,
     listUserController,
     suspendUserController,

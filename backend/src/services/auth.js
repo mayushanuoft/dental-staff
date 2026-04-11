@@ -1,11 +1,8 @@
-'use strict';
-const prisma = require('../prisma');
-
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid');
-
-const {SystemService} = require('./system');
+import prisma from '../prisma.js';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
+import { SystemService } from './system.js';
 
 const resetCooldowns = {};
 // let resetCooldownSeconds = 1;
@@ -37,7 +34,7 @@ class AuthService {
 
         const lastReq = resetCooldowns[ip];
         const cooldown = SystemService.get("reset_cooldown") * 1000;
-        
+
         if (lastReq && Date.now() - lastReq < cooldown){
             return { error: 'too_many_requests'};
         }
@@ -58,7 +55,7 @@ class AuthService {
     }
 
     static async consumeResetToken(resetToken, email, newPassword){
-        
+
         const record = await prisma.resetToken.findUnique({
             where: {token: resetToken},
             include: {account: true}
@@ -72,7 +69,7 @@ class AuthService {
         const updateData = { activated: true };
         // maybe new password validation?
         if (newPassword) { updateData.password = await bcrypt.hash(newPassword, 10); }
-        
+
         await prisma.$transaction([
             prisma.account.update({
                 where: {id: record.accountId },
@@ -87,4 +84,4 @@ class AuthService {
     }
 }
 
-module.exports = {AuthService};
+export { AuthService };

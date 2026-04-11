@@ -1,11 +1,9 @@
-'use strict';
+import { PrismaClient } from "@prisma/client";
+import { Server } from 'socket.io';
+import jwt from 'jsonwebtoken';
+import { SystemService } from './services/system.js';
 
-const {PrismaClient} = require("@prisma/client");
 const prisma = new PrismaClient();
-
-const { Server } = require('socket.io');
-const jwt = require('jsonwebtoken');
-const { SystemService } = require('./services/system');
 
 let _io = null;
 
@@ -14,7 +12,7 @@ function getIo() { return _io; }
 function attach_sockets(server) {
   const io = new Server(server, { cors: { origin: '*' } });
   _io = io;
-  
+
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error("Authentication required"));
@@ -29,7 +27,7 @@ function attach_sockets(server) {
 
   io.on('connection', (socket) => {
     // TODO: join rooms, handle events, etc.
-    
+
     // Join -- create personal room
     socket.join(`account:${socket.userId}`);
 
@@ -63,7 +61,7 @@ function attach_sockets(server) {
           error: 'Missing fields',
           message: 'negotiation_id and text are both required'
         });
-      } 
+      }
 
       try { // Try to -- handle valid chat/socket
         const now = new Date();
@@ -77,7 +75,7 @@ function attach_sockets(server) {
             message: 'Negotiation DNE or inactive'
           });
         }
-        
+
         if (negotiation.status !== 'ACTIVE' || now >= new Date(negotiation.expiresAt)) {
           return socket.emit('negotiation:error', {
             error: 'Negotiation not active',
@@ -154,4 +152,5 @@ function notifyNegotiationStart(io, negotiation) {
   io.in(`account:${candidateId}`).socketsJoin(`negotiation:${id}`);
   io.in(`account:${businessId}`).socketsJoin(`negotiation:${id}`);
 }
-module.exports = { attach_sockets, notifyNegotiationStart, getIo };
+
+export { attach_sockets, notifyNegotiationStart, getIo };

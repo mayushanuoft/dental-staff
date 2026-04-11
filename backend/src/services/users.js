@@ -1,5 +1,4 @@
-'use strict';
-const prisma = require('../prisma');
+import prisma from '../prisma.js';
 
 class UserService {
     static async list (where, skip, take) {
@@ -18,7 +17,7 @@ class UserService {
     }
 
     static profile(currUser) {
-        
+
     }
 
     static async update(id, updates) {
@@ -53,7 +52,7 @@ class UserService {
 
         return await prisma.regularUser.update({
             where: {id},
-            data: {available, 
+            data: {available,
                 lastActive: new Date()
             }
         });
@@ -98,4 +97,4 @@ class UserService {
     }
 
 }
-module.exports = {UserService}
+export { UserService };

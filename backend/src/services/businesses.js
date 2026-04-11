@@ -1,5 +1,4 @@
-'use strict';
-const prisma = require('../prisma');
+import prisma from '../prisma.js';
 
 class BusinessService {
         static async list (where, skip, take, orderBy) {
@@ -21,19 +20,19 @@ class BusinessService {
     static async get(businessId) {
         try {
             return await prisma.business.findUnique({
-                where: {id: businessId}, 
+                where: {id: businessId},
                 include: {account: true}
             });
         } catch (err) {
-            return null; 
+            return null;
         }
     }
 
     static async verify(businessId, verified) {
         try {
             return await prisma.business.update({
-                where: {id: businessId}, 
-                data: {verified}, 
+                where: {id: businessId},
+                data: {verified},
                 include: {account: true}});
         }
         catch (err){
@@ -103,7 +102,7 @@ class BusinessService {
             }
             newStart = parsed;
             data.start_time = parsed;
-        }   
+        }
         if (data.end_time !== undefined) {
             const parsed = new Date(data.end_time);
             if (Number.isNaN(parsed.getTime()) || parsed <= now) {
@@ -111,7 +110,7 @@ class BusinessService {
             }
             newEnd = parsed;
             data.end_time = parsed;
-        }   
+        }
 
         if (newEnd <= newStart) {
             return {error: 400}
@@ -121,7 +120,6 @@ class BusinessService {
     }
 
 
-    
 
     static async deleteJob(jobId, businessId) {
         const job = await prisma.job.findUnique({where: {id: jobId}, include: {negotiations: true}})
@@ -140,6 +138,6 @@ class BusinessService {
 
         return await prisma.job.delete({where: {id: jobId}});
     }
-    
+
 }
-module.exports = {BusinessService};
+export { BusinessService };

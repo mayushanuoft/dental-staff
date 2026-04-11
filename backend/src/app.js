@@ -1,17 +1,16 @@
-'use strict';
 import dotenv from "dotenv";
 dotenv.config();
 
 // CONTROLLER IMPORTS
-const { 
-    loginController, 
-    requestResetController, 
-    consumeResetTokenController, 
-    methodNotAllowed 
-} = require('./controllers/auth')
+import {
+    loginController,
+    requestResetController,
+    consumeResetTokenController,
+    methodNotAllowed
+} from './controllers/auth.js';
 
 // users
-const {
+import {
     createUserController,
     listUserController,
     suspendUserController,
@@ -24,84 +23,84 @@ const {
     myJobsUserController,
     uploadUserAvatarController,
     uploadUserResumeController
-} = require('./controllers/users')
+} from './controllers/users.js';
 
-//businessses
-const {createBusinessController, 
-    listBusinessController, 
-    getBusinessController, 
+//businesses
+import {
+    createBusinessController,
+    listBusinessController,
+    getBusinessController,
     verifyBusinessController,
-    profileBusinessController, 
-    updateBusinessController, 
-    postJobBusinessController, 
-    listJobBusinessController, 
-    updateJobBusinessController, 
+    profileBusinessController,
+    updateBusinessController,
+    postJobBusinessController,
+    listJobBusinessController,
+    updateJobBusinessController,
     deleteJobBusinessController,
     uploadBusinessAvatarController
-} = require('./controllers/businesses')
-
+} from './controllers/businesses.js';
 
 // uploads
-const {
-    uploadUserAvatar, 
-    uploadUserResume, 
+import {
+    uploadUserAvatar,
+    uploadUserResume,
     uploadBusinessAvatar,
     uploadQualificationDoc,
     uploadMiddleware
-} = require('./middleware/uploads')
+} from './middleware/uploads.js';
 
 //auth
-const { requireRole, authenticateToken } = require('./middleware/auth')
+import { requireRole, authenticateToken } from './middleware/auth.js';
 
 // qualifications
-const {
-    listQualificationController, 
-    updateQualificationController, 
-    createQualificationController, 
+import {
+    listQualificationController,
+    updateQualificationController,
+    createQualificationController,
     getQualificationController,
     uploadQualificationDocController,
     listMyQualificationsController
-} = require('./controllers/qualifications')
+} from './controllers/qualifications.js';
 
 // negotiation
-const { 
+import {
     startNegotiationController,
     getNegotiationController,
     makeDecisionController,
     finalizeEarlyController
-} = require('./controllers/negotiations');
+} from './controllers/negotiations.js';
 
 // jobs
-const {listJobController, 
-    getJobController, 
-    noShowJobController, 
-    interestedJobController, 
-    listCandidatesJobController, 
-    getCandidateJobController, 
-    inviteJobController, 
+import {
+    listJobController,
+    getJobController,
+    noShowJobController,
+    interestedJobController,
+    listCandidatesJobController,
+    getCandidateJobController,
+    inviteJobController,
     interestListJobController
-} = require('./controllers/jobs')
+} from './controllers/jobs.js';
 
 // positions
-const {
-    listPositionController, 
-    createPositionController, 
-    updatePositionController, 
+import {
+    listPositionController,
+    createPositionController,
+    updatePositionController,
     deletePositionController
-} = require('./controllers/positions')
+} from './controllers/positions.js';
 
 // system
-const {
-    resetCooldownController, 
-    negotiationWindowController, 
-    jobStartWindowController, 
+import {
+    resetCooldownController,
+    negotiationWindowController,
+    jobStartWindowController,
     availabilityTimeoutController
-} = require('./controllers/system')
+} from './controllers/system.js';
 
-
-const express = require("express");
-const cors = require("cors");
-const { NegotiationService } = require('./services/negotiations');
+import express from "express";
+import cors from "cors";
+import { NegotiationService } from './services/negotiations.js';
 
 let negotiationExpiryWorkerStarted = false;
 
@@ -128,9 +127,9 @@ function create_app() {
 
     const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173/";
 
-    
+
     startNegotiationExpiryWorker();
-    
+
     app.use(cors({
         origin: FRONTEND_URL,
         methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -176,7 +175,7 @@ function create_app() {
     app.put('/users/me/resume', requireRole('regular'), uploadMiddleware(uploadUserResume), uploadUserResumeController);
     app.all('/users/me/avatar', methodNotAllowed);
     app.all('/users/me/resume', methodNotAllowed);
-    
+
 
     // BUSINESS
     app.post('/businesses', createBusinessController);
@@ -222,7 +221,7 @@ function create_app() {
     //file uploads
     app.put('/qualifications/:qualificationId(\\d+)/document', requireRole('regular'), uploadMiddleware(uploadQualificationDoc), uploadQualificationDocController);
     app.all('/qualifications/:qualificationId(\\d+)/document', methodNotAllowed);
-    
+
 
     // SYSTEM
     app.patch('/system/reset-cooldown', requireRole('admin'), resetCooldownController);
@@ -252,7 +251,7 @@ function create_app() {
     app.all('/jobs/:jobId(\\d+)/candidates/:userId/interested', methodNotAllowed);
     app.get('/jobs/:jobId(\\d+)/interests', requireRole('business'), interestListJobController);
     app.all('/jobs/:jobId(\\d+)/interests', methodNotAllowed);
-    
+
 
     // NEGOTIATIONS
     app.post('/negotiations', requireRole('regular', 'business'), startNegotiationController);
@@ -276,4 +275,4 @@ function create_app() {
     return app;
 }
 
-module.exports = { create_app };
+export { create_app };

@@ -1,6 +1,5 @@
-'use strict';
-const { NegotiationService } = require('../services/negotiations');
-const { getIo } = require('../socket');
+import { NegotiationService } from '../services/negotiations.js';
+import { getIo } from '../socket.js';
 
 function toApiNegotiation(negotiation) {
     return {
@@ -61,7 +60,7 @@ async function startNegotiationController(req, res) {
     if (result.error === 'not_discoverable') return res.status(403).json({ error: 'Candidate is not discoverable' });
     if (result.error === 'job_unavailable') return res.status(409).json({ error: 'Job is no longer available' });
     if (result.error === 'conflict') {
-        return res.status(409).json({ 
+        return res.status(409).json({
             error: 'Candidate or business is already in an active negotiation',
             wait_time: result.waitTime
         });
@@ -147,7 +146,7 @@ async function finalizeEarlyController(req, res) {
     });
 }
 
-module.exports = {
+export {
     startNegotiationController,
     getNegotiationController,
     makeDecisionController,

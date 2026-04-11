@@ -1,6 +1,6 @@
-const { TokenExpiredError } = require("jsonwebtoken");
-const {AuthService} = require("../services/auth");
-const { notValidString, isValidPassword } = require("../validators/validators");
+import { TokenExpiredError } from "jsonwebtoken";
+import { AuthService } from "../services/auth.js";
+import { notValidString, isValidPassword } from "../validators/validators.js";
 
 async function loginController (req, res) {
     const {email, password} = req.body;
@@ -34,7 +34,7 @@ async function requestResetController(req, res) {
 async function consumeResetTokenController(req, res){
     const { resetToken } = req.params;
     const { email, password } = req.body;
-    
+
     if (password !== undefined && !isValidPassword(password)) return res.status(400).json({ error: 'Invalid password '});
 
 
@@ -42,7 +42,7 @@ async function consumeResetTokenController(req, res){
     if (result.error === 'not_found') return res.status(401).json({ error: 'Token not found' });
     if (result.error === 'expired_token') return res.status(410).json({ error: 'Token expired' });
     if (result.error === 'unauthorized') return res.status(401).json({ error: 'Email does not match token' });
-    
+
     return res.status(200).json({ activated: true });
 }
 
@@ -50,4 +50,4 @@ function methodNotAllowed(req, res) {
     return res.status(405).json({error: "Method not allowed"});
 }
 
-module.exports = { loginController, requestResetController, consumeResetTokenController, methodNotAllowed };
+export { loginController, requestResetController, consumeResetTokenController, methodNotAllowed };

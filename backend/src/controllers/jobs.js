@@ -1,4 +1,4 @@
-const {JobService} = require("../services/jobs");
+import { JobService } from "../services/jobs.js";
 
 async function listJobController (req, res) {
     const {sort, order} = req.query;
@@ -28,7 +28,7 @@ async function listJobController (req, res) {
     const where = {
         ...(!Number.isNaN(position) && {positionTypeId: position}),
         ...(!Number.isNaN(business) && {businessId: business}),
-        status: "open"        
+        status: "open"
     };
     const options = {sort_field, direction, lat, lon}
     const {count, results} = await JobService.list(where, skip, take, orderBy, options);
@@ -177,7 +177,7 @@ async function interestedJobController(req, res) { // doesnt do anything for ina
         return res.status(400).json({ error: "Bad request"});
     } else {
         return res.status(200).json({
-            id: job.id, 
+            id: job.id,
             job_id: job.jobId,
             candidate: {
                 id: job.candidateId,
@@ -300,7 +300,7 @@ async function inviteJobController(req, res) { // doesnt do anything for inactiv
         return res.status(400).json({ error: "Bad request"});
     } else {
         return res.status(200).json({
-            id: job.id, 
+            id: job.id,
             job_id: job.jobId,
             candidate: {
                 id: job.candidateId,
@@ -323,7 +323,7 @@ async function interestListJobController(req, res) {
     let take = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * take;
 
-    const {count, interested, error} = await JobService.interestList(jobId, req.auth.id, skip, take) 
+    const {count, interested, error} = await JobService.interestList(jobId, req.auth.id, skip, take)
     if (error === 404) {
         return res.status(404).json({ error: "Job not found"});
     }
@@ -340,5 +340,13 @@ async function interestListJobController(req, res) {
     return res.status(200).json({count, results});
 }
 
-module.exports = {listJobController, getJobController, noShowJobController, interestedJobController, 
-    listCandidatesJobController, getCandidateJobController, inviteJobController, interestListJobController}
+export {
+    listJobController,
+    getJobController,
+    noShowJobController,
+    interestedJobController,
+    listCandidatesJobController,
+    getCandidateJobController,
+    inviteJobController,
+    interestListJobController
+};

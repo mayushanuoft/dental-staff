@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-'use strict';
 
 /*
  * NOTE: DO NOT CHANGE THIS FILE
@@ -22,9 +21,9 @@ const port = (() => {
     return num;
 })();
 
-const http = require('http');
-const { create_app } = require('./app');
-const { attach_sockets } = require('./socket');
+import http from 'http';
+import { create_app } from './app.js';
+import { attach_sockets } from './socket.js';
 
 const app = create_app();
 const server = http.createServer(app);

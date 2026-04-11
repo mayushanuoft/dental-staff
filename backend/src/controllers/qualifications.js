@@ -1,5 +1,4 @@
-const { interest } = require("../prisma");
-const {QualificationService} = require("../services/qualifications");
+import { QualificationService } from "../services/qualifications.js";
 
 async function listQualificationController(req, res) {
     const {keyword, status} = req.query;
@@ -19,7 +18,7 @@ async function listQualificationController(req, res) {
                 OR: [{firstName: {contains: keyword}},
                     {lastName: {contains: keyword}},
                     {phoneNumber: {contains: keyword}},
-                    {account: {email: {contains: keyword}}}]    
+                    {account: {email: {contains: keyword}}}]
             }
         }),
         ...(normalizedStatus !== undefined
@@ -224,11 +223,11 @@ async function uploadQualificationDocController(req, res){
     return res.status(200).json({ document: result.docPath });
 }
 
-module.exports = {
-    listQualificationController, 
-    updateQualificationController, 
+export {
+    listQualificationController,
+    updateQualificationController,
     createQualificationController,
     getQualificationController,
     uploadQualificationDocController,
     listMyQualificationsController
-}
+};

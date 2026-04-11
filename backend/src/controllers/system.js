@@ -1,5 +1,4 @@
-'use strict';
-const { SystemService } = require('../services/system');
+import { SystemService } from '../services/system.js';
 
 async function resetCooldownController(req, res) {
     const { reset_cooldown } = req.body;
@@ -33,7 +32,7 @@ async function availabilityTimeoutController(req, res) {
     return res.status(200).json(result);
 }
 
-module.exports = {
+export {
     resetCooldownController,
     negotiationWindowController,
     jobStartWindowController,

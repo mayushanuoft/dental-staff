@@ -1,5 +1,4 @@
-'use strict';
-const prisma = require('../prisma');
+import prisma from '../prisma.js';
 
 const transitions = {
   admin: {
@@ -50,7 +49,7 @@ class QualificationService {
                 return undefined;
             }
         }
-        return await prisma.qualification.update({where: {id}, 
+        return await prisma.qualification.update({where: {id},
             data: {
                 ...(status !== undefined && {status}),
                 ...(note !== undefined && {note})
@@ -70,7 +69,7 @@ class QualificationService {
                     businessId: userId,
                     job: {
                         status: "open",
-                        positionTypeId: qualification.positionTypeId 
+                        positionTypeId: qualification.positionTypeId
                         },
                     candidateInterested: true,
                     businessInterested: true
@@ -112,4 +111,4 @@ class QualificationService {
     }
 }
 
-module.exports = {QualificationService}
+export { QualificationService };

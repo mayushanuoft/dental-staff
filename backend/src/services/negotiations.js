@@ -1,7 +1,6 @@
-'use strict'
-const prisma = require('../prisma');
-const { SystemService } = require('./system');
-const { getIo, notifyNegotiationStart } = require('../socket')
+import prisma from '../prisma.js';
+import { SystemService } from './system.js';
+import { getIo, notifyNegotiationStart } from '../socket.js';
 
 function isNegotiationExpired(negotiation, now){
     return now >= new Date(negotiation.expiresAt);
@@ -85,12 +84,12 @@ class NegotiationService {
         });
 
         if (!interest) return { error: 'not_found'};
-        
+
         // Request has to be made by only an interested party
         const isCandidate = role === 'regular' && interest.candidateId === requesterID;
         const isBusiness = role === 'business' && interest.businessId === requesterID;
         if (!isCandidate && !isBusiness) return {error: 'not_found'};
-        
+
         // Check for mutual interest
         if (!interest.candidateInterested || !interest.businessInterested) {
             return { error: 'non_mutual'};
@@ -115,8 +114,8 @@ class NegotiationService {
         if (existing && !isNegotiationExpired(existing, now)){
             return { negotiation: existing, alreadyExists: true };
         }
-        
-        // check if either party is already in another negotiation 
+
+        // check if either party is already in another negotiation
         const candidateInNegotiation = await prisma.negotiation.findFirst({
             where: {
                 candidateId: interest.candidateId,
@@ -275,4 +274,4 @@ class NegotiationService {
     }
 }
 
-module.exports = { NegotiationService };
+export { NegotiationService };

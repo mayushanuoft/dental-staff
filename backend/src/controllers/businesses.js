@@ -1,11 +1,9 @@
-const {BusinessService} = require("../services/businesses");
-const {SystemService} = require("../services/system")
-const { uploadBusinessAvatar } = require("../middleware/uploads")
-
-const bcrypt = require('bcrypt')
-const { v4: uuidv4 } = require('uuid')
-
-const { notValidString, ValidBoolean, updateHelper, isValidPassword, isValidEmail, isValidDate} = require("../validators/validators")
+import { BusinessService } from "../services/businesses.js";
+import { SystemService } from "../services/system.js";
+import { uploadBusinessAvatar } from "../middleware/uploads.js";
+import bcrypt from 'bcrypt';
+import { v4 as uuidv4 } from 'uuid';
+import { notValidString, ValidBoolean, updateHelper, isValidPassword, isValidEmail, isValidDate } from "../validators/validators.js";
 
 async function createBusinessController(req, res) {
     const business = req.body;
@@ -21,7 +19,7 @@ async function createBusinessController(req, res) {
             return res.status(400).json({error:"Invalid payload"});
     } else {
 
-        if (!isValidEmail(business.email)) return res.status(400).json({error:"Invalid email"}); 
+        if (!isValidEmail(business.email)) return res.status(400).json({error:"Invalid email"});
         if (Math.abs(business.location.lat) > 90 || Math.abs(business.location.lon) > 180)  return res.status(400).json({error:"Invalid location"});
         const hashedPass = await bcrypt.hash(business.password, 10);
         const currTime = new Date();
@@ -73,7 +71,7 @@ async function createBusinessController(req, res) {
 
 async function listBusinessController(req, res) {
     const {keyword, order, sort} = req.query;
-    
+
     let page = parseInt(req.query.page) || 1;
     let take = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * take;
@@ -86,7 +84,7 @@ async function listBusinessController(req, res) {
     if (activated === null || verified === null) {
         return res.status(400).json({ error: "Invalid params"});
     }
-    
+
     if (req.auth && req.auth.role.toLowerCase() === "admin") {
         validSorts = ["business_name", "email", "owner_name"];
         const direction = validOrders.includes(order) ? order : "asc";
@@ -338,7 +336,7 @@ async function postJobBusinessController(req, res) {
 
 async function listJobBusinessController(req, res) {
     const {start_time, end_time} = req.query;
-    
+
     let page = parseInt(req.query.page) || 1;
     let take = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * take;
@@ -367,7 +365,7 @@ async function listJobBusinessController(req, res) {
 
     let startFilter = undefined;
     let endFilter = undefined;
-    
+
     if (start_time !== undefined) {
         const start = new Date(start_time);
         if(Number.isNaN(start.getTime())) {
@@ -383,7 +381,7 @@ async function listJobBusinessController(req, res) {
         endFilter = {gte: end};
     }
 
-    
+
     const where = {
         businessId: req.auth.id,
         salary_min: {gte: salary_min},
@@ -393,7 +391,7 @@ async function listJobBusinessController(req, res) {
         ...(startFilter !== undefined && {start_time: startFilter}),
         ...(endFilter !== undefined && {end_time: endFilter})
     };
-    
+
     const {count, jobs} = await BusinessService.listJob(where, skip, take);
     const results = jobs.map(job => ({
         id: job.id,
@@ -416,7 +414,7 @@ async function listJobBusinessController(req, res) {
     }))
 
     return res.status(200).json({count, results});
-    
+
 }
 
 async function updateJobBusinessController(req, res) {
@@ -477,16 +475,16 @@ async function uploadBusinessAvatarController(req, res) {
     return res.status(200).json( { avatar: avatarPath });
 }
 
-module.exports = {
-    createBusinessController, 
-    listBusinessController, 
-    getBusinessController, 
+export {
+    createBusinessController,
+    listBusinessController,
+    getBusinessController,
     verifyBusinessController,
-    profileBusinessController, 
-    updateBusinessController, 
-    postJobBusinessController, 
-    listJobBusinessController, 
-    updateJobBusinessController, 
+    profileBusinessController,
+    updateBusinessController,
+    postJobBusinessController,
+    listJobBusinessController,
+    updateJobBusinessController,
     deleteJobBusinessController,
     uploadBusinessAvatarController
-}
+};

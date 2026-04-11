@@ -1,5 +1,4 @@
-'use strict';
-const prisma = require('../prisma');
+import prisma from '../prisma.js';
 
 class PositionService {
     static async list(where, skip, take, orderBy, options) {
@@ -90,4 +89,4 @@ class PositionService {
     }
 }
 
-module.exports = {PositionService};
+export { PositionService };
